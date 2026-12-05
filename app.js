@@ -152,15 +152,17 @@
       isElective(course) ? "is-elective" : ""
     ].filter(Boolean).join(" ");
     const stateLabel = personal === "approved" ? "Aprobado" : personal === "inprogress" ? "En curso" : avail.label;
-    const quickLabel = personal === "approved" ? "Quitar aprobación" : "Marcar como aprobado";
-    const quickIcon = personal === "approved" ? "✓" : personal === "inprogress" ? "◷" : "○";
+    const detailLabel = `Ver detalles de ${course.name} (${course.code})`;
     return `<article class="${classes}" style="--dept-color:${theme.color};--dept-bg:${theme.bg}">
-      <button class="course-main" data-course="${course.code}" type="button" aria-label="Ver detalles de ${course.code}">
+      <button class="course-main" data-toggle-approved="${course.code}" type="button"
+        aria-label="${course.name}, ${course.code}. ${personal === "approved" ? "Aprobado; quitar aprobación" : "Marcar como aprobado"}"
+        aria-pressed="${personal === "approved"}">
         <span class="course-code">${course.code}</span>
         <span class="course-name">${course.name}</span>
         <span class="course-meta"><span>${formatCredits(course.credits)}</span><span class="course-state">${stateLabel}</span></span>
       </button>
-      <button class="quick-approve ${personal === "approved" ? "checked" : personal === "inprogress" ? "ongoing" : ""}" data-approve="${course.code}" type="button" title="${quickLabel}" aria-label="${quickLabel}: ${course.name}">${quickIcon}</button>
+      <button class="course-detail" data-course="${course.code}" type="button"
+        title="${detailLabel}" aria-label="${detailLabel}">i</button>
     </article>`;
   }
   function renderMalla() {
@@ -298,7 +300,7 @@
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     $(`#${view}View`).classList.add("active");
     const titles = {
-      malla:["Malla curricular","Usa el círculo de cada ramo para aprobarlo rápidamente; selecciona el nombre para ver detalles."],
+      malla:["Malla curricular","Selecciona una tarjeta para marcarla como aprobada; usa el botón “i” para ver sus detalles."],
       avance:["Mi avance","Revisa tu progreso por semestre y los créditos que has aprobado."],
       planificacion:["Planificación","Consulta qué asignaturas aparecen disponibles según tu avance registrado."]
     };
@@ -313,19 +315,31 @@
   $("#searchInput").addEventListener("input", renderMalla);
   $("#filterSelect").addEventListener("change", renderMalla);
   $("#departmentSelect").addEventListener("change", renderMalla);
+  function toggleApproved(code) {
+    const wasApproved = statusOf(code) === "approved";
+    state.statuses[code] = wasApproved ? "pending" : "approved";
+    saveState();
+    showToast(wasApproved ? `Se quitó la aprobación de ${code}.` : `${code} marcado como aprobado.`);
+  }
+
   semesterGrid.addEventListener("click", (event) => {
-    const approveButton = event.target.closest("[data-approve]");
-    if (approveButton) {
-      const code = approveButton.dataset.approve;
-      const course = findCourse(code);
-      const wasApproved = statusOf(code) === "approved";
-      state.statuses[code] = wasApproved ? "pending" : "approved";
-      saveState();
-      showToast(wasApproved ? `Se quitó la aprobación de ${code}.` : `${code} marcado como aprobado.`);
+    const detailsButton = event.target.closest("[data-course]");
+    if (detailsButton) {
+      event.stopPropagation();
+      openCourse(detailsButton.dataset.course);
       return;
     }
-    const courseButton = event.target.closest("[data-course]");
-    if (courseButton) openCourse(courseButton.dataset.course);
+    const card = event.target.closest("[data-toggle-approved]");
+    if (card) toggleApproved(card.dataset.toggleApproved);
+  });
+
+  semesterGrid.addEventListener("keydown", (event) => {
+    const card = event.target.closest("[data-toggle-approved]");
+    if (!card || event.target.closest("button")) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      toggleApproved(card.dataset.toggleApproved);
+    }
   });
   $("#availableCourses").addEventListener("click", (event) => {
     const button = event.target.closest("[data-course]");
