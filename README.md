@@ -1,9 +1,11 @@
 # Plan de Carrera · Ingeniería Comercial USM — v1.2
 
-## Actualización v1.2
+## Actualización v1.3
 
 Esta versión incorpora:
 - Colores suaves por departamento, con leyenda y filtro.
+- Matemática aparece primero en el orden vertical de cada semestre.
+- Malla sin barra de desplazamiento horizontal: 10 columnas en pantallas amplias y distribución en filas en pantallas más pequeñas.
 - Botón circular en cada tarjeta para marcar/desmarcar aprobación con un clic.
 - Separación entre prerrequisitos que son asignaturas del plan, códigos auxiliares SIGA (sufijos Y/T) y códigos externos o de planes anteriores.
 - Resolución automática de equivalencias declaradas en el propio PDF cuando son inequívocas.

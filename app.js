@@ -17,11 +17,11 @@
     "Ingeniería en Diseño": {key:"design", color:"#d58a42", bg:"#fff4e8"},
     "Ingeniería Química y Ambiental": {key:"environment", color:"#8a9d47", bg:"#f4f7e9"}
   };
-  // Orden visual: primero formación disciplinar, luego áreas cuantitativas/tecnológicas,
-  // y finalmente formación general. No representa una jerarquía oficial de la USM.
+  // Orden visual: Matemática primero; luego Ingeniería Comercial, áreas tecnológicas
+  // y de diseño, formación humanística y DEFIDER. No es una jerarquía oficial USM.
   const DEPARTMENT_ORDER = [
-    "Ingeniería Comercial",
     "Matemática",
+    "Ingeniería Comercial",
     "Informática",
     "Ingeniería Química y Ambiental",
     "Ingeniería en Diseño",
