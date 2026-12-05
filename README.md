@@ -1,4 +1,4 @@
-# Plan de Carrera · Ingeniería Comercial USM — v2.5
+# Plan de Carrera · Ingeniería Comercial USM — v2.6
 
 ## Actualización v1.3
 
@@ -90,3 +90,9 @@ Se elimina el texto explicativo bajo el título de cada vista. El aviso «Desliz
 
 ## Ajuste de avisos v2.5
 Se elimina de la leyenda el mensaje «✓ en el círculo = marcar como aprobado» en PC y celular. El aviso de desplazamiento horizontal permanece únicamente en dispositivos táctiles con pantalla angosta; en PC queda oculto.
+
+
+## Ajustes v2.6
+- El aviso de desplazamiento horizontal se muestra únicamente en teléfonos táctiles estrechos (hasta 700 px, sin hover y con puntero coarse); queda forzado a ocultarse en PC, incluso si se reduce el ancho de la ventana.
+- Se eliminan los botones de importar/exportar respaldos y sus funciones.
+- Se reinicia el avance anterior usando una nueva clave local. Cada persona debe marcar nuevamente sus ramos; desde entonces, el progreso se guarda automáticamente en el navegador de ese dispositivo.

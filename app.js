@@ -1,6 +1,6 @@
 (() => {
   const data = window.PLAN_DATA;
-  const STORAGE_KEY = "usm-plan-6607-progress-v1";
+  const STORAGE_KEY = "usm-plan-6607-progress-v2-6";
   const THEME_KEY = "usm-plan-6607-theme-v1";
   const state = loadState();
   const $ = (sel) => document.querySelector(sel);
@@ -28,6 +28,13 @@
     try { return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; }
     catch { return "light"; }
   })();
+
+  function updateMobileTouchClass() {
+    const isPhone = window.matchMedia("(max-width: 700px) and (hover: none) and (pointer: coarse)").matches;
+    document.body.classList.toggle("mobile-touch", isPhone);
+  }
+  updateMobileTouchClass();
+  window.addEventListener("resize", updateMobileTouchClass);
   const semesterGrid = $("#semesterGrid");
   const dialog = $("#courseDialog");
   const dialogContent = $("#dialogContent");
@@ -371,24 +378,6 @@
   $("#availableCourses").addEventListener("click", (event) => {
     const button = event.target.closest("[data-course]");
     if (button) openCourse(button.dataset.course);
-  });
-  $("#exportBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = "mi-avance-plan-6607.json"; a.click();
-    URL.revokeObjectURL(url);
-    showToast("Respaldo descargado.");
-  });
-  $("#importBtn").addEventListener("click", () => $("#importFile").click());
-  $("#importFile").addEventListener("change", async e => {
-    const file = e.target.files[0]; if (!file) return;
-    try {
-      const imported = JSON.parse(await file.text());
-      state.statuses = imported.statuses || {};
-      state.external = imported.external || {};
-      saveState(); showToast("Respaldo importado correctamente.");
-    } catch { showToast("No se pudo leer el respaldo."); }
-    e.target.value = "";
   });
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
