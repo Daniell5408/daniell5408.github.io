@@ -1,4 +1,4 @@
-# Plan de Carrera · Ingeniería Comercial USM — v2.2
+# Plan de Carrera · Ingeniería Comercial USM — v2.3
 
 ## Actualización v1.3
 
@@ -74,3 +74,11 @@ En pantallas de hasta 820 px, la malla mantiene los diez semestres en una sola f
 
 ## Modo oscuro v2.2
 Se incorpora un interruptor luna/sol en la barra superior. La preferencia se guarda por separado del avance académico en localStorage, se conserva al recargar y actualiza el color de la barra del navegador móvil. La paleta usa carbón/azul noche con texto claro, superficies diferenciadas y conserva los colores de los departamentos.
+
+
+## Ajustes móviles y limpieza v2.3
+- Se eliminaron los filtros de búsqueda/departamento/estado para simplificar la interfaz.
+- La barra superior móvil se reorganiza en dos filas: marca y acciones arriba, pestañas completas abajo.
+- El botón de modo oscuro deja de superponerse y sigue funcionando en móvil.
+- Se mejoraron los íconos de las tarjetas resumen y su nitidez visual.
+- Se mantiene la malla horizontal en celular, con desplazamiento lateral.

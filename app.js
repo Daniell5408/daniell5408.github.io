@@ -152,17 +152,6 @@
     $("#remainingCredits").textContent = remaining;
     $("#approvedCourses").textContent = `${approvedCount} / ${data.courses.length}`;
   }
-  function populateDepartments() {
-    const select = $("#departmentSelect");
-    const departments = [...new Set(data.courses.map(c => c.department))]
-      .sort((a,b) => departmentRank(a) - departmentRank(b) || a.localeCompare(b,"es"));
-    select.innerHTML = `<option value="all">Todos los departamentos</option>` +
-      departments.map(d => `<option value="${d}">${d}</option>`).join("");
-    $("#departmentLegend").innerHTML = departments.map(d => {
-      const theme = DEPARTMENTS[d] || {color:"#8995a5"};
-      return `<span class="department-key"><i style="background:${theme.color}"></i>${d}</span>`;
-    }).join("");
-  }
   function cardMarkup(course) {
     const avail = availability(course);
     const personal = statusOf(course.code);
@@ -191,26 +180,17 @@
     </article>`;
   }
   function renderMalla() {
-    const query = $("#searchInput").value.trim().toLowerCase();
-    const filter = $("#filterSelect").value;
-    const department = $("#departmentSelect").value;
     semesterGrid.innerHTML = "";
     for (let sem = 1; sem <= data.meta.duration; sem++) {
       const semesterCourses = data.courses.filter(c => c.semester === sem);
       const approvedCount = semesterCourses.filter(c => statusOf(c.code) === "approved").length;
       const semesterComplete = semesterCourses.length > 0 && approvedCount === semesterCourses.length;
-      const courses = semesterCourses.filter(c => {
-        const qmatch = !query || `${c.code} ${c.name}`.toLowerCase().includes(query);
-        const avail = availability(c).key;
-        const fmatch = filter === "all" ||
-          (filter === "available" && avail === "available") ||
-          (filter === "blocked" && ["blocked","review"].includes(avail)) ||
-          (filter === "approved" && statusOf(c.code) === "approved") ||
-          (filter === "inprogress" && statusOf(c.code) === "inprogress");
-        const dmatch = department === "all" || c.department === department;
-        return qmatch && fmatch && dmatch;
+      const courses = [...semesterCourses];
+      courses.sort((a,b) => {
+        const rankDiff = departmentRank(a.department) - departmentRank(b.department);
+        if (rankDiff !== 0) return rankDiff;
+        return a.code.localeCompare(b.code, "es");
       });
-      courses.sort((a,b) => departmentRank(a.department) - departmentRank(b.department));
       const col = document.createElement("section");
       col.className = "semester-column";
       const semesterAction = semesterComplete
@@ -342,16 +322,9 @@
     };
     $("#viewTitle").textContent = titles[view][0];
     $("#viewDescription").textContent = titles[view][1];
-    const showFilters = view === "malla";
-    $("#searchInput").style.display = showFilters ? "" : "none";
-    $("#departmentSelect").style.display = showFilters ? "" : "none";
-    $("#filterSelect").style.display = showFilters ? "" : "none";
+    // Sin filtros visibles: la barra superior solo conserva la navegación entre vistas.
   }
-  document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
-  $("#searchInput").addEventListener("input", renderMalla);
-  $("#filterSelect").addEventListener("change", renderMalla);
-  $("#departmentSelect").addEventListener("change", renderMalla);
-  function toggleApproved(code) {
+  document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));  function toggleApproved(code) {
     const wasApproved = statusOf(code) === "approved";
     state.statuses[code] = wasApproved ? "pending" : "approved";
     saveState();
@@ -425,6 +398,5 @@
     setTheme(dark ? "light" : "dark");
   });
   applyTheme(savedTheme);
-  populateDepartments();
   renderAll();
 })();
