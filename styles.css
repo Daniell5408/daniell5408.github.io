@@ -5,7 +5,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",sans-ser
 button,input,select{font:inherit}button{cursor:pointer}
 .topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:38px;padding:0 clamp(18px,4vw,58px);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);min-width:220px}
-.brand-mark{width:40px;height:40px;border-radius:12px;background:#173c72;color:white;display:grid;place-items:center;font-family:Manrope;font-weight:800;font-size:13px;letter-spacing:-.5px}
+.brand-mark{display:inline-block;width:auto;height:auto;border-radius:0;background:transparent;color:#173c72;font-family:Manrope,sans-serif;font-weight:800;font-size:18px;line-height:1;letter-spacing:-.7px}
 .brand-name{font-size:14px;color:#536176}.brand-name b{display:block;color:var(--ink);font-weight:700}
 .nav-tabs{display:flex;align-items:center;gap:6px;flex:1;height:100%}
 .nav-tab{height:40px;border:0;background:transparent;color:#66758b;padding:0 16px;border-radius:11px;font-weight:600}
@@ -41,8 +41,14 @@ select{height:39px;border:1px solid var(--line);border-radius:10px;background:#f
 .department-key{display:flex;align-items:center;gap:6px;font-size:10px;color:#64748b}.department-key i{width:9px;height:9px;border-radius:3px;display:inline-block}
 .semester-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;min-width:0;overflow:visible;padding:2px 0 12px;align-items:start;width:100%}
 .semester-column{background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px;min-width:0;width:100%;box-shadow:0 3px 12px rgba(25,48,80,.025)}
-.semester-head{background:#eef4fc;border-radius:9px;padding:10px 8px;margin-bottom:9px;text-align:center}
-.semester-head strong{display:block;font:700 13px Manrope;color:#1d3d68}.semester-head span{font-size:11px;color:#74849a;display:block;margin-top:3px}
+.semester-head{appearance:none;-webkit-appearance:none;display:block;width:100%;border:1px solid transparent;background:#eef4fc;border-radius:9px;padding:13px 8px;margin:0 0 9px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+.semester-head:hover{background:#e5eefb;border-color:#d5e2f4;transform:translateY(-1px);box-shadow:0 4px 10px rgba(37,80,135,.07)}
+.semester-head:focus-visible{outline:2px solid #3979d5;outline-offset:2px}
+.semester-head strong{display:block;font:700 13px Manrope;color:#1d3d68}
+.semester-head span{display:block;margin-top:3px;font-size:11px;color:#74849a}
+.semester-head.is-complete{background:#eaf5ee;border-color:#b9dcc6}
+.semester-head.is-complete strong{color:#2e8b5b}
+.semester-head.is-complete:hover{background:#e0f0e6;border-color:#a6d1b7}
 .course-card{position:relative;display:block;width:100%;border:1px solid color-mix(in srgb,var(--dept-color) 24%,white);border-left:4px solid var(--dept-color);border-radius:11px;padding:0;margin-bottom:8px;background:var(--dept-bg);min-height:98px;overflow:hidden;transition:transform .12s,border-color .12s,box-shadow .12s;cursor:pointer;user-select:none}
 .course-card:hover{transform:translateY(-1px);border-color:var(--dept-color);box-shadow:0 5px 13px rgba(37,80,135,.08)}
 .course-card.is-blocked{filter:saturate(.75);background:color-mix(in srgb,var(--dept-bg) 55%,white)}
@@ -97,5 +103,27 @@ select{height:39px;border:1px solid var(--line);border-radius:10px;background:#f
 .empty-state{padding:24px;text-align:center;color:#8794a5;font-size:12px}
 .muted{font-size:11px;color:#8490a1;line-height:1.5}
 @media(max-width:1450px){.semester-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.semester-column{min-width:0}.course-name{font-size:13px}.course-card,.course-main{min-height:98px}}
-@media(max-width:820px){.course-name{font-size:13px}.course-card,.course-main{min-height:96px}.topbar{height:auto;min-height:66px;flex-wrap:wrap;gap:10px;padding:12px 16px}.brand{min-width:0;flex:1}.nav-tabs{order:3;width:100%;overflow:auto}.nav-tab{white-space:nowrap;padding:0 12px}.shell{padding:20px 14px}.hero{grid-template-columns:1fr;padding:22px;gap:20px}.hero-progress{border-left:0;border-top:1px solid var(--line);padding:17px 0 0}.stat-grid{grid-template-columns:repeat(2,1fr);gap:9px}.stat-card{padding:13px}.toolbar{align-items:stretch;flex-direction:column}.toolbar-controls{flex-wrap:wrap}.search-box{flex:1;min-width:150px}.semester-grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.semester-column{min-width:0}.footer{flex-direction:column}.semester-progress-row{grid-template-columns:95px 1fr 75px;gap:8px}}
-@media(max-width:440px){.semester-grid{grid-template-columns:1fr}.stat-card strong{font-size:19px}.stat-card span:last-child{font-size:11px}.subtitle{line-height:1.7}.semester-progress-row{grid-template-columns:1fr}.mini-caption{text-align:left}}
+@media(max-width:820px){.course-name{font-size:13px}.course-card,.course-main{min-height:96px}.topbar{height:auto;min-height:66px;flex-wrap:wrap;gap:10px;padding:12px 16px}.brand{min-width:0;flex:1}.nav-tabs{order:3;width:100%;overflow:auto}.nav-tab{white-space:nowrap;padding:0 12px}.shell{padding:20px 14px}.hero{grid-template-columns:1fr;padding:22px;gap:20px}.hero-progress{border-left:0;border-top:1px solid var(--line);padding:17px 0 0}.stat-grid{grid-template-columns:repeat(2,1fr);gap:9px}.stat-card{padding:13px}.toolbar{align-items:stretch;flex-direction:column}.toolbar-controls{flex-wrap:wrap}.search-box{flex:1;min-width:150px}.semester-grid{
+  grid-template-columns:repeat(10,200px);
+  gap:10px;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:2px 4px 14px;
+  scrollbar-width:thin;
+  scrollbar-color:#91a4bd #e8edf4;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity
+}
+.semester-column{width:200px;min-width:200px;scroll-snap-align:start}
+.semester-grid::-webkit-scrollbar{height:7px}
+.semester-grid::-webkit-scrollbar-track{background:#e8edf4;border-radius:99px}
+.semester-grid::-webkit-scrollbar-thumb{background:#91a4bd;border-radius:99px;border:1px solid #e8edf4}
+.mobile-scroll-hint{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 8px;color:#718096;font-size:11px;font-weight:600}
+.mobile-scroll-hint span{font-size:16px;color:#3979d5;line-height:1}.footer{flex-direction:column}.semester-progress-row{grid-template-columns:95px 1fr 75px;gap:8px}}
+@media(max-width:440px){.semester-grid{grid-template-columns:repeat(10,188px)}.semester-column{width:188px;min-width:188px}.stat-card strong{font-size:19px}.stat-card span:last-child{font-size:11px}.subtitle{line-height:1.7}.semester-progress-row{grid-template-columns:1fr}.mini-caption{text-align:left}}
+
+.mobile-scroll-hint{display:none}
+@media(max-width:820px){.mobile-scroll-hint{display:flex}}

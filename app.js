@@ -196,7 +196,6 @@
           aria-label="${semesterAction}" title="${semesterAction}">
         <strong>${sem}° semestre</strong>
         <span>${data.semesterTotals[sem-1]} SCT · ${semesterCourses.length} ramos</span>
-        <small>${approvedCount}/${semesterCourses.length} aprobados · ${semesterComplete ? "Quitar marcas" : "Aprobar semestre"}</small>
       </button>${courses.length ? courses.map(cardMarkup).join("") : `<div class="empty-state">Sin resultados</div>`}`;
       semesterGrid.appendChild(col);
     }
