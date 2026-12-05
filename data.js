@@ -7,7 +7,8 @@ window.PLAN_DATA = {
     "duration": 10,
     "totalCredits": 261,
     "sourceDate": "05/12/2026",
-    "source": "Plan de Estudios PDF entregado por el usuario"
+    "source": "Plan de Estudios PDF entregado por el usuario",
+    "requirementPolicy": "Los códigos que aparecen en requisitos pero no pertenecen a las 58 asignaturas se muestran como códigos SIGA/planes anteriores, no como ramos de la malla. Solo se vinculan automáticamente cuando el propio PDF declara una equivalencia inequívoca."
   },
   "semesterTotals": [
     31,
@@ -78,7 +79,7 @@ window.PLAN_DATA = {
       "equivalencies": [
         "DEW100",
         "EFI100-T",
-        "EFI1000",
+        "EFI100_T",
         "EFI200"
       ]
     },

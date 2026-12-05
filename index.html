@@ -55,10 +55,13 @@
     <section class="toolbar">
       <div>
         <h2 id="viewTitle">Malla curricular</h2>
-        <p id="viewDescription">Selecciona una asignatura para revisar sus requisitos, equivalencias y estado.</p>
+        <p id="viewDescription">Usa el círculo de cada ramo para aprobarlo rápidamente; selecciona el nombre para ver detalles.</p>
       </div>
       <div class="toolbar-controls">
         <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar ramo o sigla…"></label>
+        <select id="departmentSelect" aria-label="Filtrar por departamento">
+          <option value="all">Todos los departamentos</option>
+        </select>
         <select id="filterSelect" aria-label="Filtrar asignaturas">
           <option value="all">Todos los ramos</option>
           <option value="available">Disponibles para cursar</option>
@@ -70,13 +73,15 @@
     </section>
 
     <section id="mallaView" class="view active">
-      <div class="legend">
+      <div class="legend status-legend">
         <span><i class="dot approved"></i>Aprobado</span>
         <span><i class="dot inprogress"></i>En curso</span>
         <span><i class="dot available"></i>Disponible</span>
         <span><i class="dot blocked"></i>Requisitos pendientes</span>
         <span><i class="dot elective"></i>Electivo / optativo</span>
+        <span class="quick-hint">✓ en el círculo = marcar como aprobado</span>
       </div>
+      <div id="departmentLegend" class="department-legend" aria-label="Colores por departamento"></div>
       <div id="semesterGrid" class="semester-grid"></div>
     </section>
 
@@ -98,7 +103,7 @@
       </div>
       <div class="section-panel note-panel">
         <strong>Importante</strong>
-        <p>La disponibilidad es una orientación basada en el plan cargado y en los estados que registras. Confirma siempre la inscripción oficial en SIGA y con Secretaría de Estudios.</p>
+        <p>La disponibilidad es orientativa. Los códigos de planes anteriores o condiciones especiales que no tienen equivalencia explícita se identifican aparte y deben confirmarse en SIGA; no se inventan ramos para completar la malla.</p>
       </div>
     </section>
 

@@ -1,37 +1,27 @@
-# Plan de Carrera · Ingeniería Comercial USM
+# Plan de Carrera · Ingeniería Comercial USM — v1.1
 
-Aplicación web estática para seguimiento personal del plan 6607 de Ingeniería Comercial, Casa Central Valparaíso.
+## Actualización
 
-## Publicar en GitHub Pages
+Esta versión incorpora:
+- Colores suaves por departamento, con leyenda y filtro.
+- Botón circular en cada tarjeta para marcar/desmarcar aprobación con un clic.
+- Separación entre prerrequisitos que son asignaturas del plan, códigos auxiliares SIGA (sufijos Y/T) y códigos externos o de planes anteriores.
+- Resolución automática de equivalencias declaradas en el propio PDF cuando son inequívocas.
+- Los códigos externos no se agregan como ramos; se pueden confirmar manualmente en el detalle cuando no hay una equivalencia oficial inequívoca.
 
-1. En el repositorio `plan-carrera-icom`, selecciona **Add file → Upload files**.
-2. Descomprime el ZIP en tu computador y arrastra los archivos `index.html`, `styles.css`, `data.js`, `app.js` y `README.md` a la raíz del repositorio.
-3. Escribe un mensaje de commit, por ejemplo `Agregar primera versión de la malla`, y selecciona **Commit changes**.
-4. Entra a **Settings → Pages**.
-5. En **Build and deployment**, selecciona **Deploy from a branch**.
-6. En Branch elige `main` y carpeta `/(root)`, luego presiona **Save**.
-7. Espera a que GitHub Pages publique el sitio. La dirección esperada será `https://josermrz.github.io/plan-carrera-icom/`.
+## Cómo actualizar GitHub Pages
 
-## Funciones incluidas
+1. Descomprime este ZIP.
+2. En GitHub, abre el repositorio `plan-carrera-icom`.
+3. Selecciona **Add file → Upload files**.
+4. Arrastra los cuatro archivos: `index.html`, `styles.css`, `data.js` y `app.js`.
+5. GitHub indicará que son archivos existentes; confirma la actualización y presiona **Commit changes**.
+6. Espera a que GitHub Pages vuelva a publicar. Recarga la página con `Ctrl + F5`.
 
-- Malla completa de 10 semestres y 58 asignaturas.
-- Total de 261 SCT, con subtotales semestrales del PDF.
-- Estados personales: pendiente, en curso y aprobado.
-- Cálculo de SCT y porcentaje de avance.
-- Ficha por ramo con requisitos, equivalencias y observaciones.
-- Identificación de asignaturas disponibles, bloqueadas y con requisitos externos.
-- Respaldo e importación del avance en JSON.
+## Importante sobre los prerrequisitos
 
-## Notas importantes sobre la fuente
+Los requisitos se transcriben de la columna del PDF. Si el código coincide con una asignatura del plan, se valida con el estado de esa asignatura. Si coincide con una equivalencia única declarada en el mismo PDF, se vincula a esa asignatura. Los códigos con sufijo Y/T se muestran como condiciones auxiliares SIGA, no como ramos. Otros códigos externos o de planes anteriores se identifican y requieren confirmación en el historial SIGA; no se les inventa una equivalencia.
 
-- La base se transcribió del PDF del Plan de Estudios entregado por el usuario, generado el 05/12/2026.
-- El encabezado del PDF indica 0 SCT para el total del plan, pero los subtotales semestrales suman 261 SCT. La aplicación usa la suma de los subtotales: 261.
-- Se conservaron las asignaturas de 0 SCT porque forman parte del plan.
-- Algunos prerrequisitos usan códigos que no aparecen entre las 58 asignaturas del plan. Se muestran como requisitos externos y el usuario puede registrar manualmente su cumplimiento tras confirmarlo en SIGA.
-- Para ICS399, el PDF presenta `ICS387 ó ICS701 + (Req.1)` y define Req.1 como 143 créditos aprobados. La app lo interpreta provisionalmente como `(ICS387 ó ICS701) y 143 SCT aprobados`; debe confirmarse con Secretaría de Estudios.
-- La disponibilidad calculada es orientativa y no reemplaza la validación oficial de SIGA ni de Secretaría de Estudios.
-- El avance se guarda en el navegador de este dispositivo. Usa **Exportar respaldo** para conservarlo y **Importar respaldo** para recuperarlo en otro navegador o equipo.
+La disponibilidad calculada es orientativa y no sustituye la validación de SIGA o Secretaría de Estudios. En particular, ICS315 contiene códigos ICS213 y HAH103 que no aparecen en esta malla; ICS399 contiene ICS387 como alternativa externa y exige además 143 SCT aprobados. Confirma esos casos con Secretaría.
 
-## Tecnologías
-
-HTML, CSS y JavaScript nativo. No requiere instalación, servidor ni plan pagado.
+El progreso se conserva en el almacenamiento local del navegador. Usa Exportar respaldo para guardarlo antes de cambiar de dispositivo o navegador.

@@ -7,7 +7,16 @@
   const dialog = $("#courseDialog");
   const dialogContent = $("#dialogContent");
   const toast = $("#toast");
-  let currentView = "malla";
+
+  const DEPARTMENTS = {
+    "Ingeniería Comercial": {key:"commercial", color:"#4d83c7", bg:"#eef4fd"},
+    "Matemática": {key:"math", color:"#8a6cc5", bg:"#f3effb"},
+    "Estudios Humanísticos": {key:"humanities", color:"#c87595", bg:"#fbeff4"},
+    "DEFIDER": {key:"defider", color:"#399b77", bg:"#edf7f2"},
+    "Informática": {key:"computing", color:"#3a9ba8", bg:"#eaf6f7"},
+    "Ingeniería en Diseño": {key:"design", color:"#d58a42", bg:"#fff4e8"},
+    "Ingeniería Química y Ambiental": {key:"environment", color:"#8a9d47", bg:"#f4f7e9"}
+  };
 
   function loadState() {
     try {
@@ -22,19 +31,46 @@
   function showToast(message) {
     toast.textContent = message;
     toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2200);
+    window.setTimeout(() => toast.classList.remove("show"), 2200);
   }
   function statusOf(code) { return state.statuses[code] || "pending"; }
   function findCourse(code) { return data.courses.find(c => c.code === code); }
   function aliasesFor(code) {
-    const found = data.courses.filter(c => (c.equivalencies || []).includes(code));
-    return found.map(c => c.code);
+    return data.courses.filter(c => (c.equivalencies || []).includes(code)).map(c => c.code);
   }
-  function isTokenSatisfied(token) {
-    if (state.external[token] === true) return true;
+  function isSigaCondition(code) {
+    // The PDF contains suffix-Y/T codes (e.g. MATE10Y, MATE10T) that are not courses in this plan.
+    return /[YT]$/.test(code);
+  }
+  function resolveRequirement(token, currentCourseCode) {
     const direct = findCourse(token);
-    if (direct && statusOf(direct.code) === "approved") return true;
-    return aliasesFor(token).some(code => statusOf(code) === "approved");
+    if (direct && direct.code !== currentCourseCode) {
+      return {kind:"course", code:direct.code, token};
+    }
+    const aliases = aliasesFor(token).filter(code => code !== currentCourseCode);
+    if (aliases.length === 1) {
+      return {kind:"course", code:aliases[0], token, viaAlias:true};
+    }
+    if (aliases.length > 1) {
+      return {kind:"ambiguous", candidates:aliases, token};
+    }
+    if (isSigaCondition(token)) return {kind:"siga", token};
+    return {kind:"legacy", token};
+  }
+  function requirementSatisfied(token, currentCourseCode) {
+    const resolved = resolveRequirement(token, currentCourseCode);
+    if (resolved.kind === "siga") return true; // shown as a SIGA condition, never treated as a course
+    if (resolved.kind === "course") return statusOf(resolved.code) === "approved";
+    if (resolved.kind === "ambiguous") return state.external[token] === true;
+    return state.external[token] === true;
+  }
+  function evaluateGroup(group, currentCourseCode) {
+    const resolved = group.map(token => resolveRequirement(token, currentCourseCode));
+    const allSatisfied = group.every(token => requirementSatisfied(token, currentCourseCode));
+    if (allSatisfied) return "satisfied";
+    const unresolvedLegacy = resolved.some(r => r.kind === "legacy" || r.kind === "ambiguous");
+    if (unresolvedLegacy) return "review";
+    return "blocked";
   }
   function approvedCredits() {
     return data.courses.filter(c => statusOf(c.code) === "approved").reduce((sum,c) => sum + c.credits, 0);
@@ -45,21 +81,21 @@
   function availability(course) {
     if (statusOf(course.code) === "approved") return {key:"approved",label:"Aprobado"};
     if (statusOf(course.code) === "inprogress") return {key:"inprogress",label:"En curso"};
+    if (course.minCredits && approvedCredits() < course.minCredits) {
+      return {key:"blocked",label:`Faltan ${course.minCredits - approvedCredits()} SCT`};
+    }
     const groups = course.groups || [];
-    if (!groups.length && !course.minCredits) return {key:"available",label:"Disponible"};
-    const groupsOk = groups.length === 0 || groups.some(group => group.every(isTokenSatisfied));
-    const creditsOk = !course.minCredits || approvedCredits() >= course.minCredits;
-    if (groupsOk && creditsOk) return {key:"available",label:"Disponible"};
-    const tokens = groups.flat();
-    const hasExternalUnknown = tokens.some(t => !findCourse(t) && aliasesFor(t).length === 0 && state.external[t] !== true);
-    return {key:hasExternalUnknown ? "review" : "blocked",label:hasExternalUnknown ? "Revisar requisito" : "Bloqueado"};
+    if (!groups.length) return {key:"available",label:"Disponible"};
+    const results = groups.map(group => evaluateGroup(group, course.code));
+    if (results.includes("satisfied")) return {key:"available",label:"Disponible"};
+    if (results.includes("review")) return {key:"review",label:"Revisar código externo"};
+    return {key:"blocked",label:"Faltan prerrequisitos"};
   }
-  function stateClass(course) {
-    const personal = statusOf(course.code);
-    if (personal === "approved") return "approved";
-    if (personal === "inprogress") return "inprogress";
-    if (["ICS801","ICS802","ICS803","ICS700","ICS701"].includes(course.code)) return "elective";
-    return availability(course).key === "available" ? "available" : "blocked";
+  function courseTheme(course) {
+    return DEPARTMENTS[course.department] || {key:"other",color:"#8995a5",bg:"#f2f4f7"};
+  }
+  function isElective(course) {
+    return ["ICS801","ICS802","ICS803","ICS700","ICS701"].includes(course.code);
   }
   function formatCredits(n) { return `${n} SCT`; }
   function renderStats() {
@@ -76,38 +112,63 @@
     $("#remainingCredits").textContent = remaining;
     $("#approvedCourses").textContent = `${approvedCount} / ${data.courses.length}`;
   }
+  function populateDepartments() {
+    const select = $("#departmentSelect");
+    const departments = [...new Set(data.courses.map(c => c.department))].sort((a,b) => a.localeCompare(b,"es"));
+    select.innerHTML = `<option value="all">Todos los departamentos</option>` +
+      departments.map(d => `<option value="${d}">${d}</option>`).join("");
+    $("#departmentLegend").innerHTML = departments.map(d => {
+      const theme = DEPARTMENTS[d] || {color:"#8995a5"};
+      return `<span class="department-key"><i style="background:${theme.color}"></i>${d}</span>`;
+    }).join("");
+  }
   function cardMarkup(course) {
     const avail = availability(course);
-    const cls = stateClass(course);
     const personal = statusOf(course.code);
+    const theme = courseTheme(course);
+    const classes = [
+      "course-card", `dept-${theme.key}`,
+      personal === "approved" ? "is-approved" : "",
+      personal === "inprogress" ? "is-inprogress" : "",
+      personal === "pending" && avail.key === "blocked" ? "is-blocked" : "",
+      personal === "pending" && avail.key === "review" ? "is-review" : "",
+      personal === "pending" && avail.key === "available" ? "is-available" : "",
+      isElective(course) ? "is-elective" : ""
+    ].filter(Boolean).join(" ");
     const stateLabel = personal === "approved" ? "Aprobado" : personal === "inprogress" ? "En curso" : avail.label;
-    return `<button class="course-card ${cls}" data-course="${course.code}" type="button">
-      <span class="course-code">${course.code}</span>
-      <span class="course-name">${course.name}</span>
-      <span class="course-meta"><span>${formatCredits(course.credits)}</span><span class="course-state">${stateLabel}</span></span>
-    </button>`;
+    const quickLabel = personal === "approved" ? "Quitar aprobación" : "Marcar como aprobado";
+    const quickIcon = personal === "approved" ? "✓" : personal === "inprogress" ? "◷" : "○";
+    return `<article class="${classes}" style="--dept-color:${theme.color};--dept-bg:${theme.bg}">
+      <button class="course-main" data-course="${course.code}" type="button" aria-label="Ver detalles de ${course.code}">
+        <span class="course-code">${course.code}</span>
+        <span class="course-name">${course.name}</span>
+        <span class="course-meta"><span>${formatCredits(course.credits)}</span><span class="course-state">${stateLabel}</span></span>
+      </button>
+      <button class="quick-approve ${personal === "approved" ? "checked" : personal === "inprogress" ? "ongoing" : ""}" data-approve="${course.code}" type="button" title="${quickLabel}" aria-label="${quickLabel}: ${course.name}">${quickIcon}</button>
+    </article>`;
   }
   function renderMalla() {
     const query = $("#searchInput").value.trim().toLowerCase();
     const filter = $("#filterSelect").value;
+    const department = $("#departmentSelect").value;
     semesterGrid.innerHTML = "";
     for (let sem = 1; sem <= data.meta.duration; sem++) {
       const courses = data.courses.filter(c => c.semester === sem).filter(c => {
         const qmatch = !query || `${c.code} ${c.name}`.toLowerCase().includes(query);
         const avail = availability(c).key;
-        let fmatch = filter === "all" ||
+        const fmatch = filter === "all" ||
           (filter === "available" && avail === "available") ||
           (filter === "blocked" && ["blocked","review"].includes(avail)) ||
           (filter === "approved" && statusOf(c.code) === "approved") ||
           (filter === "inprogress" && statusOf(c.code) === "inprogress");
-        return qmatch && fmatch;
+        const dmatch = department === "all" || c.department === department;
+        return qmatch && fmatch && dmatch;
       });
       const col = document.createElement("section");
       col.className = "semester-column";
       col.innerHTML = `<div class="semester-head"><strong>${sem}° semestre</strong><span>${data.semesterTotals[sem-1]} SCT · ${data.courses.filter(c=>c.semester===sem).length} ramos</span></div>${courses.length ? courses.map(cardMarkup).join("") : `<div class="empty-state">Sin resultados</div>`}`;
       semesterGrid.appendChild(col);
     }
-    semesterGrid.querySelectorAll("[data-course]").forEach(btn => btn.addEventListener("click", () => openCourse(btn.dataset.course)));
   }
   function renderSemesterProgress() {
     const target = $("#semesterProgress");
@@ -126,8 +187,10 @@
   function renderAvailable() {
     const target = $("#availableCourses");
     const list = data.courses.filter(c => availability(c).key === "available" && statusOf(c.code) === "pending");
-    target.innerHTML = list.length ? list.map(c => `<button class="available-item" data-course="${c.code}"><span><strong>${c.code} · ${c.name}</strong><small>Semestre ${c.semester} · ${c.credits} SCT</small></span><span class="open-label">Ver ramo →</span></button>`).join("") : `<div class="empty-state">Todavía no hay asignaturas disponibles según los estados registrados, o faltan datos de requisitos externos.</div>`;
-    target.querySelectorAll("[data-course]").forEach(btn => btn.addEventListener("click", () => openCourse(btn.dataset.course)));
+    target.innerHTML = list.length ? list.map(c => {
+      const theme = courseTheme(c);
+      return `<button class="available-item" data-course="${c.code}" style="--dept-color:${theme.color}"><span><strong>${c.code} · ${c.name}</strong><small>Semestre ${c.semester} · ${c.department} · ${c.credits} SCT</small></span><span class="open-label">Ver ramo →</span></button>`;
+    }).join("") : `<div class="empty-state">Todavía no hay asignaturas disponibles según los estados registrados, o hay requisitos externos que requieren revisión.</div>`;
   }
   function renderAll() {
     renderStats();
@@ -135,13 +198,21 @@
     renderSemesterProgress();
     renderAvailable();
   }
-  function tokenMarkup(token) {
-    const inPlan = findCourse(token);
-    const alias = aliasesFor(token);
-    const satisfied = isTokenSatisfied(token);
-    const external = !inPlan && alias.length === 0;
-    const label = inPlan ? `${token} · ${inPlan.name}` : alias.length ? `${token} · equivalente a ${alias.join(", ")}` : `${token} · requisito externo`;
-    return `<span class="req-token ${satisfied ? "done" : external ? "external" : ""}" title="${label}">${satisfied ? "✓ " : external ? "◇ " : "○ "}${token}</span>`;
+  function tokenMarkup(token, currentCourseCode) {
+    const resolved = resolveRequirement(token, currentCourseCode);
+    if (resolved.kind === "course") {
+      const target = findCourse(resolved.code);
+      const done = statusOf(resolved.code) === "approved";
+      const label = resolved.viaAlias ? `${token} equivale a ${target.code} · ${target.name}` : `${target.code} · ${target.name}`;
+      return `<span class="req-token ${done ? "done" : ""}" title="${label}">${done ? "✓ " : "○ "}${resolved.viaAlias ? `${token} → ` : ""}${target.code}</span>`;
+    }
+    if (resolved.kind === "siga") {
+      return `<span class="req-token siga" title="Código auxiliar de SIGA; no es una asignatura de esta malla">◇ ${token} · condición SIGA</span>`;
+    }
+    if (resolved.kind === "ambiguous") {
+      return `<span class="req-token external" title="Equivalencia ambigua: ${resolved.candidates.join(", ")}">◇ ${token} · equivalencia por confirmar</span>`;
+    }
+    return `<span class="req-token external" title="Código no incluido entre las asignaturas del plan 6607">◇ ${token} · código externo</span>`;
   }
   function openCourse(code) {
     const course = findCourse(code);
@@ -151,11 +222,18 @@
     const groups = course.groups || [];
     let reqHtml = `<p class="muted">Este ramo no registra prerrequisitos en la columna del plan.</p>`;
     if (groups.length) {
-      reqHtml = groups.map((group, idx) => `<div class="req-group"><div>${group.map(tokenMarkup).join('<span class="req-or">Y</span>')}</div>${idx < groups.length-1 ? '<div class="req-or" style="margin-top:7px;display:block">O BIEN</div>' : ''}</div>`).join("");
-      const externalTokens = [...new Set(groups.flat())].filter(t => !findCourse(t) && aliasesFor(t).length === 0);
+      reqHtml = groups.map((group, idx) => `<div class="req-group"><div>${group.map(token => tokenMarkup(token, course.code)).join('<span class="req-or">Y</span>')}</div>${idx < groups.length-1 ? '<div class="req-or" style="margin-top:7px;display:block">O BIEN</div>' : ''}</div>`).join("");
+      const externalTokens = [...new Set(groups.flat())].filter(t => {
+        const kind = resolveRequirement(t, course.code).kind;
+        return kind === "legacy" || kind === "ambiguous";
+      });
       if (externalTokens.length) {
-        reqHtml += `<div class="req-note"><b>Requisitos externos al plan:</b> estos códigos no aparecen como asignaturas de los 10 semestres. Puedes registrar manualmente si confirmaste su cumplimiento en SIGA.</div>`;
-        reqHtml += externalTokens.map(t => `<label class="external-check"><input type="checkbox" data-external="${t}" ${state.external[t] ? "checked" : ""}><span>Confirmo que cumplí el requisito externo <b>${t}</b>.</span></label>`).join("");
+        reqHtml += `<div class="req-note"><b>Códigos que no son ramos de esta malla:</b> el PDF conserva referencias de planes anteriores o códigos externos. No se agregaron como asignaturas ni se les inventó una equivalencia. Si ya confirmaste su cumplimiento en tu historial SIGA, puedes validarlos aquí.</div>`;
+        reqHtml += externalTokens.map(t => `<label class="external-check"><input type="checkbox" data-external="${t}" ${state.external[t] ? "checked" : ""}><span>Confirmo que cumplo el código externo <b>${t}</b> según mi historial SIGA.</span></label>`).join("");
+      }
+      const sigaTokens = [...new Set(groups.flat())].filter(t => resolveRequirement(t, course.code).kind === "siga");
+      if (sigaTokens.length) {
+        reqHtml += `<div class="siga-note"><b>Condiciones/códigos auxiliares SIGA:</b> ${sigaTokens.join(", ")}. No son asignaturas de los 10 semestres, por lo que no aparecen como ramos ni suman SCT.</div>`;
       }
     }
     if (course.minCredits) {
@@ -164,13 +242,14 @@
     if (course.reqInterpretation) reqHtml += `<div class="req-note">${course.reqInterpretation}</div>`;
     const equivalencies = (course.equivalencies || []).length ? course.equivalencies.map(e => `<span class="equiv-chip">${e}</span>`).join("") : `<span class="muted">Sin equivalencias individuales indicadas.</span>`;
     const electiveText = course.equivGroup ? `<p class="muted">Este ramo utiliza ${course.equivGroup}. Asignaturas aceptadas según observaciones del PDF:</p><div class="equiv-list">${data.freeElectives.map(e=>`<span class="equiv-chip">${e}</span>`).join("")}</div>` : "";
+    const personalLabel = personal === "approved" ? "Aprobado" : personal === "inprogress" ? "En curso" : "Pendiente";
     dialogContent.innerHTML = `<div class="dialog-body">
       <div class="dialog-eyebrow">SEMESTRE ${course.semester} · ${course.department}</div>
       <h2 class="dialog-title">${course.name}</h2>
       <p class="dialog-subtitle">${course.code} · ${course.credits} SCT</p>
-      <div class="dialog-badges"><span class="pill ${personal==='approved'?'green':personal==='inprogress'?'blue':''}">${personal==='approved'?'Aprobado':personal==='inprogress'?'En curso':'Pendiente'}</span><span class="pill ${avail.key==='available'?'green':avail.key==='review'?'amber':''}">${avail.label}</span></div>
-      <div class="detail-section"><h4>Tu estado académico</h4><div class="status-control"><select id="courseStatus"><option value="pending" ${personal==='pending'?'selected':''}>Pendiente</option><option value="inprogress" ${personal==='inprogress'?'selected':''}>En curso</option><option value="approved" ${personal==='approved'?'selected':''}>Aprobado</option></select><span class="muted">Se guarda automáticamente en este navegador.</span></div></div>
-      <div class="detail-section"><h4>Prerrequisitos según el PDF</h4>${reqHtml}</div>
+      <div class="dialog-badges"><span class="pill ${personal==='approved'?'green':personal==='inprogress'?'blue':''}">${personalLabel}</span><span class="pill ${avail.key==='available'?'green':avail.key==='review'?'amber':''}">${avail.label}</span></div>
+      <div class="detail-section"><h4>Tu estado académico</h4><div class="status-control"><select id="courseStatus"><option value="pending" ${personal==='pending'?'selected':''}>Pendiente</option><option value="inprogress" ${personal==='inprogress'?'selected':''}>En curso</option><option value="approved" ${personal==='approved'?'selected':''}>Aprobado</option></select><span class="muted">También puedes usar el círculo de la tarjeta para aprobarlo con un clic.</span></div></div>
+      <div class="detail-section"><h4>Prerrequisitos del PDF</h4>${reqHtml}</div>
       <div class="detail-section"><h4>Equivalencias</h4><div class="equiv-list">${equivalencies}</div>${course.equivNote ? `<p class="muted" style="margin-top:8px">${course.equivNote}</p>` : ""}${electiveText}</div>
       <div class="detail-section"><h4>Texto original del requisito</h4><p class="muted">${course.reqRaw || "Sin requisito indicado."}</p></div>
     </div>`;
@@ -184,24 +263,48 @@
       state.external[e.target.dataset.external] = e.target.checked;
       saveState();
       openCourse(code);
-      showToast("Requisito externo actualizado.");
+      showToast("Código externo actualizado.");
     }));
     if (!dialog.open) dialog.showModal();
   }
   function switchView(view) {
-    currentView = view;
     document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     $(`#${view}View`).classList.add("active");
-    const titles = {malla:["Malla curricular","Selecciona una asignatura para revisar sus requisitos, equivalencias y estado."],avance:["Mi avance","Revisa tu progreso por semestre y los créditos que has aprobado."],planificacion:["Planificación","Consulta qué asignaturas aparecen disponibles según tu avance registrado."]};
+    const titles = {
+      malla:["Malla curricular","Usa el círculo de cada ramo para aprobarlo rápidamente; selecciona el nombre para ver detalles."],
+      avance:["Mi avance","Revisa tu progreso por semestre y los créditos que has aprobado."],
+      planificacion:["Planificación","Consulta qué asignaturas aparecen disponibles según tu avance registrado."]
+    };
     $("#viewTitle").textContent = titles[view][0];
     $("#viewDescription").textContent = titles[view][1];
-    $("#searchInput").style.display = view === "malla" ? "" : "none";
-    $("#filterSelect").style.display = view === "malla" ? "" : "none";
+    const showFilters = view === "malla";
+    $("#searchInput").style.display = showFilters ? "" : "none";
+    $("#departmentSelect").style.display = showFilters ? "" : "none";
+    $("#filterSelect").style.display = showFilters ? "" : "none";
   }
   document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
   $("#searchInput").addEventListener("input", renderMalla);
   $("#filterSelect").addEventListener("change", renderMalla);
+  $("#departmentSelect").addEventListener("change", renderMalla);
+  semesterGrid.addEventListener("click", (event) => {
+    const approveButton = event.target.closest("[data-approve]");
+    if (approveButton) {
+      const code = approveButton.dataset.approve;
+      const course = findCourse(code);
+      const wasApproved = statusOf(code) === "approved";
+      state.statuses[code] = wasApproved ? "pending" : "approved";
+      saveState();
+      showToast(wasApproved ? `Se quitó la aprobación de ${code}.` : `${code} marcado como aprobado.`);
+      return;
+    }
+    const courseButton = event.target.closest("[data-course]");
+    if (courseButton) openCourse(courseButton.dataset.course);
+  });
+  $("#availableCourses").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-course]");
+    if (button) openCourse(button.dataset.course);
+  });
   $("#exportBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
     const url = URL.createObjectURL(blob);
@@ -221,5 +324,7 @@
     e.target.value = "";
   });
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+
+  populateDepartments();
   renderAll();
 })();
