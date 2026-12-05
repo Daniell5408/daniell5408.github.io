@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fc">
+  <meta name="description" content="Planificador académico personal de Ingeniería Comercial USM, plan 6607.">
+  <title>Plan de Carrera · Ingeniería Comercial USM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio">
+      <span class="brand-mark">USM</span>
+      <span class="brand-name">Planificador <b>académico</b></span>
+    </a>
+    <nav class="nav-tabs" aria-label="Navegación principal">
+      <button class="nav-tab active" data-view="malla">Malla curricular</button>
+      <button class="nav-tab" data-view="avance">Mi avance</button>
+      <button class="nav-tab" data-view="planificacion">Planificación</button>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-button" id="exportBtn" title="Exportar respaldo" aria-label="Exportar respaldo">↓</button>
+      <button class="icon-button" id="importBtn" title="Importar respaldo" aria-label="Importar respaldo">↑</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow-row"><span class="eyebrow">PLAN 6607</span><span class="source-date">Base documental · 05 dic 2026</span></div>
+        <h1>Ingeniería Comercial</h1>
+        <p class="subtitle">Casa Central Valparaíso <span>·</span> 10 semestres <span>·</span> 261 créditos SCT</p>
+      </div>
+      <div class="hero-progress">
+        <div class="progress-heading"><span>Avance de la carrera</span><strong id="progressPercent">0%</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-caption" id="progressCaption">0 de 261 SCT aprobados</div>
+      </div>
+    </section>
+
+    <section class="stat-grid" aria-label="Resumen académico">
+      <article class="stat-card"><span class="stat-icon green">✓</span><div><strong id="approvedCredits">0</strong><span>SCT aprobados</span></div></article>
+      <article class="stat-card"><span class="stat-icon blue">◷</span><div><strong id="inProgressCredits">0</strong><span>SCT en curso</span></div></article>
+      <article class="stat-card"><span class="stat-icon amber">○</span><div><strong id="remainingCredits">261</strong><span>SCT pendientes</span></div></article>
+      <article class="stat-card"><span class="stat-icon violet">▦</span><div><strong id="approvedCourses">0 / 58</strong><span>Asignaturas aprobadas</span></div></article>
+    </section>
+
+    <section class="toolbar">
+      <div>
+        <h2 id="viewTitle">Malla curricular</h2>
+        <p id="viewDescription">Selecciona una asignatura para revisar sus requisitos, equivalencias y estado.</p>
+      </div>
+      <div class="toolbar-controls">
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar ramo o sigla…"></label>
+        <select id="filterSelect" aria-label="Filtrar asignaturas">
+          <option value="all">Todos los ramos</option>
+          <option value="available">Disponibles para cursar</option>
+          <option value="blocked">Con requisitos pendientes</option>
+          <option value="approved">Aprobados</option>
+          <option value="inprogress">En curso</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="mallaView" class="view active">
+      <div class="legend">
+        <span><i class="dot approved"></i>Aprobado</span>
+        <span><i class="dot inprogress"></i>En curso</span>
+        <span><i class="dot available"></i>Disponible</span>
+        <span><i class="dot blocked"></i>Requisitos pendientes</span>
+        <span><i class="dot elective"></i>Electivo / optativo</span>
+      </div>
+      <div id="semesterGrid" class="semester-grid"></div>
+    </section>
+
+    <section id="avanceView" class="view">
+      <div class="section-panel">
+        <div class="panel-heading"><div><h3>Tu avance por semestre</h3><p>El progreso se calcula con las asignaturas que marques como aprobadas.</p></div></div>
+        <div id="semesterProgress" class="semester-progress-list"></div>
+      </div>
+      <div class="section-panel note-panel">
+        <strong>Cómo se calcula el avance</strong>
+        <p>El porcentaje principal considera los SCT aprobados sobre 261. También contamos las asignaturas aprobadas, incluidas las de 0 SCT, para que no desaparezcan del seguimiento.</p>
+      </div>
+    </section>
+
+    <section id="planificacionView" class="view">
+      <div class="section-panel">
+        <div class="panel-heading"><div><h3>Asignaturas disponibles</h3><p>Ramos cuyos requisitos aparecen cumplidos según tu registro actual.</p></div></div>
+        <div id="availableCourses" class="available-list"></div>
+      </div>
+      <div class="section-panel note-panel">
+        <strong>Importante</strong>
+        <p>La disponibilidad es una orientación basada en el plan cargado y en los estados que registras. Confirma siempre la inscripción oficial en SIGA y con Secretaría de Estudios.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Plan 6607 · Ingeniería Comercial · USM</span>
+      <span>Datos basados en el PDF de plan de estudios entregado por el usuario.</span>
+    </footer>
+  </main>
+
+  <dialog id="courseDialog" class="course-dialog">
+    <form method="dialog" class="dialog-close-row"><button class="close-button" aria-label="Cerrar">×</button></form>
+    <div id="dialogContent"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
