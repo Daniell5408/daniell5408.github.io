@@ -1,4 +1,4 @@
-# Plan de Carrera · Ingeniería Comercial USM — v2.1
+# Plan de Carrera · Ingeniería Comercial USM — v2.2
 
 ## Actualización v1.3
 
@@ -70,3 +70,7 @@ Los botones de semestre muestran únicamente el número de semestre y la línea 
 
 ## Ajuste móvil v2.1
 En pantallas de hasta 820 px, la malla mantiene los diez semestres en una sola fila horizontal, igual que en escritorio. Se navega con desplazamiento lateral táctil y barra horizontal visible; se elimina el apilado vertical de semestres. En celulares estrechos las columnas usan 188 px para mantener legibilidad. La vista de escritorio no cambia.
+
+
+## Modo oscuro v2.2
+Se incorpora un interruptor luna/sol en la barra superior. La preferencia se guarda por separado del avance académico en localStorage, se conserva al recargar y actualiza el color de la barra del navegador móvil. La paleta usa carbón/azul noche con texto claro, superficies diferenciadas y conserva los colores de los departamentos.

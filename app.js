@@ -1,8 +1,33 @@
 (() => {
   const data = window.PLAN_DATA;
   const STORAGE_KEY = "usm-plan-6607-progress-v1";
+  const THEME_KEY = "usm-plan-6607-theme-v1";
   const state = loadState();
   const $ = (sel) => document.querySelector(sel);
+
+  function applyTheme(theme) {
+    const dark = theme === "dark";
+    document.body.classList.toggle("dark-mode", dark);
+    const button = $("#themeToggle");
+    if (button) {
+      button.textContent = dark ? "☀" : "☾";
+      button.title = dark ? "Activar modo claro" : "Activar modo oscuro";
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", String(dark));
+    }
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute("content", dark ? "#111827" : "#f7f9fc");
+  }
+
+  function setTheme(theme) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    applyTheme(theme);
+  }
+
+  const savedTheme = (() => {
+    try { return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; }
+    catch { return "light"; }
+  })();
   const semesterGrid = $("#semesterGrid");
   const dialog = $("#courseDialog");
   const dialogContent = $("#dialogContent");
@@ -395,6 +420,11 @@
   });
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
+  $("#themeToggle").addEventListener("click", () => {
+    const dark = document.body.classList.contains("dark-mode");
+    setTheme(dark ? "light" : "dark");
+  });
+  applyTheme(savedTheme);
   populateDepartments();
   renderAll();
 })();
