@@ -1,4 +1,4 @@
-# Plan de Carrera · Ingeniería Comercial USM — v2.4
+# Plan de Carrera · Ingeniería Comercial USM — v2.5
 
 ## Actualización v1.3
 
@@ -86,3 +86,7 @@ Se incorpora un interruptor luna/sol en la barra superior. La preferencia se gua
 
 ## Limpieza de mensajes v2.4
 Se elimina el texto explicativo bajo el título de cada vista. El aviso «Desliza horizontalmente para ver los semestres» queda oculto en PC y solo aparece en pantallas angostas con interacción táctil.
+
+
+## Ajuste de avisos v2.5
+Se elimina de la leyenda el mensaje «✓ en el círculo = marcar como aprobado» en PC y celular. El aviso de desplazamiento horizontal permanece únicamente en dispositivos táctiles con pantalla angosta; en PC queda oculto.
