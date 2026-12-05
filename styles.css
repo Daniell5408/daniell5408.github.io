@@ -35,6 +35,7 @@ select{height:39px;border:1px solid var(--line);border-radius:10px;background:#f
 .legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 11px;color:#68778b;font-size:11px}
 .legend span{display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.approved{background:#3eaa72}.dot.inprogress{background:#4387e2}.dot.available{background:#90b6e9}.dot.blocked{background:#b9c2ce}.dot.elective{background:#d69a4e}
 .quick-hint{color:#3979b8;font-weight:600}
+.department-legend-title{font:700 11px Manrope;color:#74849a;margin:5px 2px 8px;letter-spacing:.15px}
 .department-legend{display:flex;gap:13px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:11px}
 .department-key{display:flex;align-items:center;gap:6px;font-size:10px;color:#64748b}.department-key i{width:9px;height:9px;border-radius:3px;display:inline-block}
 .semester-grid{display:grid;grid-template-columns:repeat(10,minmax(145px,1fr));gap:10px;overflow-x:auto;padding:2px 2px 12px;align-items:start}
@@ -53,7 +54,7 @@ select{height:39px;border:1px solid var(--line);border-radius:10px;background:#f
 .course-name{font-size:11px;line-height:1.3;font-weight:600;display:block;overflow-wrap:anywhere}
 .course-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;margin-top:7px;font-size:9px;color:#718096}
 .course-state{font-size:9px;font-weight:700;letter-spacing:.1px;text-align:right}
-.quick-approve{flex:0 0 25px;width:25px;height:25px;margin:8px 7px 0 0;border:1.5px solid #aebbc9;border-radius:50%;background:rgba(255,255,255,.8);color:#8795a5;font-size:13px;line-height:1;font-weight:800;padding:0}
+.quick-approve{flex:0 0 18px;width:18px;height:18px;margin:8px 6px 0 0;border:1.25px solid #aebbc9;border-radius:50%;background:rgba(255,255,255,.8);color:#8795a5;font-size:9px;line-height:1;font-weight:800;padding:0}
 .quick-approve:hover{border-color:#3eaa72;color:#319b65;background:#fff}
 .quick-approve.checked{border-color:#319b65;background:#319b65;color:white}
 .quick-approve.ongoing{border-color:#4387e2;color:#3479cf;background:#fff}
@@ -76,8 +77,9 @@ select{height:39px;border:1px solid var(--line);border-radius:10px;background:#f
 .detail-section{border-top:1px solid #edf0f4;padding-top:15px;margin-top:15px}.detail-section h4{font:700 12px Manrope;margin:0 0 10px}
 .status-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.status-control select{min-width:190px}
 .req-group{border:1px solid #e7edf4;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px}
-.req-token{display:inline-flex;align-items:center;gap:5px;background:#f3f6fa;border-radius:6px;padding:5px 7px;margin:3px 3px 3px 0;font-size:10px;font-weight:600}
+.req-token{display:inline-flex;align-items:flex-start;gap:7px;background:#f3f6fa;border-radius:8px;padding:8px 9px;margin:3px 3px 3px 0;font-size:10px;font-weight:600;vertical-align:top;max-width:100%}
 .req-token.done{background:#eaf7ef;color:#2e8b5b}.req-token.external{background:#fff4e6;color:#a66c25}.req-token.siga{background:#f0edfa;color:#7255a9}
+.req-course{min-width:175px;max-width:100%}.req-check{font-weight:800;line-height:1.3;flex:0 0 auto}.req-label{display:flex;flex-direction:column;gap:3px;min-width:0}.req-label strong{font-size:10px;line-height:1.35;font-weight:700}.req-label small{font-size:9px;line-height:1.35;color:inherit;opacity:.82;font-weight:500}.req-label .req-alias{opacity:.68;font-style:italic}
 .req-or{font-size:9px;color:#9aa5b3;font-weight:700;margin:0 5px}
 .external-check{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#66768a;margin-top:8px}.external-check input{margin-top:2px}
 .req-note{background:#fff8ec;border:1px solid #f5e4c9;border-radius:9px;padding:10px;color:#88622f;font-size:11px;line-height:1.5;margin-top:10px}

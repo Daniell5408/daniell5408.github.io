@@ -1,6 +1,6 @@
-# Plan de Carrera · Ingeniería Comercial USM — v1.1
+# Plan de Carrera · Ingeniería Comercial USM — v1.2
 
-## Actualización
+## Actualización v1.2
 
 Esta versión incorpora:
 - Colores suaves por departamento, con leyenda y filtro.
@@ -8,13 +8,16 @@ Esta versión incorpora:
 - Separación entre prerrequisitos que son asignaturas del plan, códigos auxiliares SIGA (sufijos Y/T) y códigos externos o de planes anteriores.
 - Resolución automática de equivalencias declaradas en el propio PDF cuando son inequívocas.
 - Los códigos externos no se agregan como ramos; se pueden confirmar manualmente en el detalle cuando no hay una equivalencia oficial inequívoca.
+- Orden visual de asignaturas por departamento en cada semestre.
+- Nombre completo y sigla de cada ramo interno en los prerrequisitos.
+- Leyenda de departamentos debajo de la malla y botón de aprobación más pequeño.
 
 ## Cómo actualizar GitHub Pages
 
 1. Descomprime este ZIP.
 2. En GitHub, abre el repositorio `plan-carrera-icom`.
 3. Selecciona **Add file → Upload files**.
-4. Arrastra los cuatro archivos: `index.html`, `styles.css`, `data.js` y `app.js`.
+4. Arrastra los cinco archivos: `index.html`, `styles.css`, `data.js`, `app.js` y `README.md`.
 5. GitHub indicará que son archivos existentes; confirma la actualización y presiona **Commit changes**.
 6. Espera a que GitHub Pages vuelva a publicar. Recarga la página con `Ctrl + F5`.
 

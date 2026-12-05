@@ -17,6 +17,21 @@
     "Ingeniería en Diseño": {key:"design", color:"#d58a42", bg:"#fff4e8"},
     "Ingeniería Química y Ambiental": {key:"environment", color:"#8a9d47", bg:"#f4f7e9"}
   };
+  // Orden visual: primero formación disciplinar, luego áreas cuantitativas/tecnológicas,
+  // y finalmente formación general. No representa una jerarquía oficial de la USM.
+  const DEPARTMENT_ORDER = [
+    "Ingeniería Comercial",
+    "Matemática",
+    "Informática",
+    "Ingeniería Química y Ambiental",
+    "Ingeniería en Diseño",
+    "Estudios Humanísticos",
+    "DEFIDER"
+  ];
+  const departmentRank = (name) => {
+    const rank = DEPARTMENT_ORDER.indexOf(name);
+    return rank === -1 ? DEPARTMENT_ORDER.length : rank;
+  };
 
   function loadState() {
     try {
@@ -114,7 +129,8 @@
   }
   function populateDepartments() {
     const select = $("#departmentSelect");
-    const departments = [...new Set(data.courses.map(c => c.department))].sort((a,b) => a.localeCompare(b,"es"));
+    const departments = [...new Set(data.courses.map(c => c.department))]
+      .sort((a,b) => departmentRank(a) - departmentRank(b) || a.localeCompare(b,"es"));
     select.innerHTML = `<option value="all">Todos los departamentos</option>` +
       departments.map(d => `<option value="${d}">${d}</option>`).join("");
     $("#departmentLegend").innerHTML = departments.map(d => {
@@ -164,6 +180,7 @@
         const dmatch = department === "all" || c.department === department;
         return qmatch && fmatch && dmatch;
       });
+      courses.sort((a,b) => departmentRank(a.department) - departmentRank(b.department));
       const col = document.createElement("section");
       col.className = "semester-column";
       col.innerHTML = `<div class="semester-head"><strong>${sem}° semestre</strong><span>${data.semesterTotals[sem-1]} SCT · ${data.courses.filter(c=>c.semester===sem).length} ramos</span></div>${courses.length ? courses.map(cardMarkup).join("") : `<div class="empty-state">Sin resultados</div>`}`;
@@ -203,16 +220,25 @@
     if (resolved.kind === "course") {
       const target = findCourse(resolved.code);
       const done = statusOf(resolved.code) === "approved";
-      const label = resolved.viaAlias ? `${token} equivale a ${target.code} · ${target.name}` : `${target.code} · ${target.name}`;
-      return `<span class="req-token ${done ? "done" : ""}" title="${label}">${done ? "✓ " : "○ "}${resolved.viaAlias ? `${token} → ` : ""}${target.code}</span>`;
+      const stateLabel = done ? "Aprobado" : statusOf(resolved.code) === "inprogress" ? "En curso" : "Pendiente";
+      const aliasLabel = resolved.viaAlias ? `<small class="req-alias">Equivalencia: ${token}</small>` : "";
+      const label = `${target.name} (${target.code}) · ${stateLabel}`;
+      return `<span class="req-token req-course ${done ? "done" : ""}" title="${label}">
+        <span class="req-check">${done ? "✓" : "○"}</span>
+        <span class="req-label"><strong>${target.name}</strong><small>${target.code} · ${stateLabel}</small>${aliasLabel}</span>
+      </span>`;
     }
     if (resolved.kind === "siga") {
-      return `<span class="req-token siga" title="Código auxiliar de SIGA; no es una asignatura de esta malla">◇ ${token} · condición SIGA</span>`;
+      return `<span class="req-token siga" title="Código auxiliar/condición de SIGA; no es una asignatura de esta malla"><span class="req-check">◇</span><span class="req-label"><strong>Condición SIGA</strong><small>${token}</small></span></span>`;
     }
     if (resolved.kind === "ambiguous") {
-      return `<span class="req-token external" title="Equivalencia ambigua: ${resolved.candidates.join(", ")}">◇ ${token} · equivalencia por confirmar</span>`;
+      const candidates = resolved.candidates.map(code => {
+        const candidate = findCourse(code);
+        return candidate ? `${candidate.name} (${candidate.code})` : code;
+      }).join(" · ");
+      return `<span class="req-token external" title="Equivalencia ambigua: ${candidates}"><span class="req-check">◇</span><span class="req-label"><strong>Equivalencia por confirmar</strong><small>${token}</small><small class="req-alias">Posibles ramos: ${candidates}</small></span></span>`;
     }
-    return `<span class="req-token external" title="Código no incluido entre las asignaturas del plan 6607">◇ ${token} · código externo</span>`;
+    return `<span class="req-token external" title="Código no incluido entre las asignaturas del plan 6607"><span class="req-check">◇</span><span class="req-label"><strong>Código externo / plan anterior</strong><small>${token}</small></span></span>`;
   }
   function openCourse(code) {
     const course = findCourse(code);
