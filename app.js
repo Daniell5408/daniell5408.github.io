@@ -316,12 +316,11 @@
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     $(`#${view}View`).classList.add("active");
     const titles = {
-      malla:["Malla curricular","Haz clic en el ramo para aprobarlo (quedará tachado); usa “i” para ver sus detalles."],
-      avance:["Mi avance","Revisa tu progreso por semestre y los créditos que has aprobado."],
-      planificacion:["Planificación","Consulta qué asignaturas aparecen disponibles según tu avance registrado."]
+      malla:"Malla curricular",
+      avance:"Mi avance",
+      planificacion:"Planificación"
     };
-    $("#viewTitle").textContent = titles[view][0];
-    $("#viewDescription").textContent = titles[view][1];
+    $("#viewTitle").textContent = titles[view];
     // Sin filtros visibles: la barra superior solo conserva la navegación entre vistas.
   }
   document.querySelectorAll(".nav-tab").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));  function toggleApproved(code) {

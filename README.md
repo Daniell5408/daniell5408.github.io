@@ -1,4 +1,4 @@
-# Plan de Carrera · Ingeniería Comercial USM — v2.3
+# Plan de Carrera · Ingeniería Comercial USM — v2.4
 
 ## Actualización v1.3
 
@@ -82,3 +82,7 @@ Se incorpora un interruptor luna/sol en la barra superior. La preferencia se gua
 - El botón de modo oscuro deja de superponerse y sigue funcionando en móvil.
 - Se mejoraron los íconos de las tarjetas resumen y su nitidez visual.
 - Se mantiene la malla horizontal en celular, con desplazamiento lateral.
+
+
+## Limpieza de mensajes v2.4
+Se elimina el texto explicativo bajo el título de cada vista. El aviso «Desliza horizontalmente para ver los semestres» queda oculto en PC y solo aparece en pantallas angostas con interacción táctil.
