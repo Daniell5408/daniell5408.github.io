@@ -300,7 +300,7 @@
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     $(`#${view}View`).classList.add("active");
     const titles = {
-      malla:["Malla curricular","Selecciona una tarjeta para marcarla como aprobada; usa el botón “i” para ver sus detalles."],
+      malla:["Malla curricular","Haz clic en el ramo para aprobarlo (quedará tachado); usa “i” para ver sus detalles."],
       avance:["Mi avance","Revisa tu progreso por semestre y los créditos que has aprobado."],
       planificacion:["Planificación","Consulta qué asignaturas aparecen disponibles según tu avance registrado."]
     };

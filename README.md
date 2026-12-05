@@ -1,4 +1,4 @@
-# Plan de Carrera · Ingeniería Comercial USM — v1.4
+# Plan de Carrera · Ingeniería Comercial USM — v1.5
 
 ## Actualización v1.3
 
@@ -31,3 +31,11 @@ Los requisitos se transcriben de la columna del PDF. Si el código coincide con 
 La disponibilidad calculada es orientativa y no sustituye la validación de SIGA o Secretaría de Estudios. En particular, ICS315 contiene códigos ICS213 y HAH103 que no aparecen en esta malla; ICS399 contiene ICS387 como alternativa externa y exige además 143 SCT aprobados. Confirma esos casos con Secretaría.
 
 El progreso se conserva en el almacenamiento local del navegador. Usa Exportar respaldo para guardarlo antes de cambiar de dispositivo o navegador.
+
+
+## Ajustes v1.5
+- La aprobación se representa con una tacha diagonal burdeos sobre toda la tarjeta, manteniendo el estilo clásico de la referencia.
+- Se eliminó el tachado horizontal del texto.
+- Las palabras se ajustan por espacios; no se parten arbitrariamente en mitad de una palabra.
+- Se amplió el área útil del nombre del ramo y se dio un poco más de altura a las tarjetas.
+- Se usa Inter para una tipografía más neutra y legible; Manrope se conserva en títulos.
