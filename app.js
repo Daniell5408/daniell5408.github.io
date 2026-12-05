@@ -171,7 +171,10 @@
     const department = $("#departmentSelect").value;
     semesterGrid.innerHTML = "";
     for (let sem = 1; sem <= data.meta.duration; sem++) {
-      const courses = data.courses.filter(c => c.semester === sem).filter(c => {
+      const semesterCourses = data.courses.filter(c => c.semester === sem);
+      const approvedCount = semesterCourses.filter(c => statusOf(c.code) === "approved").length;
+      const semesterComplete = semesterCourses.length > 0 && approvedCount === semesterCourses.length;
+      const courses = semesterCourses.filter(c => {
         const qmatch = !query || `${c.code} ${c.name}`.toLowerCase().includes(query);
         const avail = availability(c).key;
         const fmatch = filter === "all" ||
@@ -185,7 +188,16 @@
       courses.sort((a,b) => departmentRank(a.department) - departmentRank(b.department));
       const col = document.createElement("section");
       col.className = "semester-column";
-      col.innerHTML = `<div class="semester-head"><strong>${sem}° semestre</strong><span>${data.semesterTotals[sem-1]} SCT · ${data.courses.filter(c=>c.semester===sem).length} ramos</span></div>${courses.length ? courses.map(cardMarkup).join("") : `<div class="empty-state">Sin resultados</div>`}`;
+      const semesterAction = semesterComplete
+        ? `Quitar aprobación a todos los ramos del ${sem}° semestre`
+        : `Marcar todos los ramos del ${sem}° semestre como aprobados`;
+      col.innerHTML = `<button type="button" class="semester-head ${semesterComplete ? "is-complete" : ""}"
+          data-toggle-semester="${sem}" aria-pressed="${semesterComplete}"
+          aria-label="${semesterAction}" title="${semesterAction}">
+        <strong>${sem}° semestre</strong>
+        <span>${data.semesterTotals[sem-1]} SCT · ${semesterCourses.length} ramos</span>
+        <small>${approvedCount}/${semesterCourses.length} aprobados · ${semesterComplete ? "Quitar marcas" : "Aprobar semestre"}</small>
+      </button>${courses.length ? courses.map(cardMarkup).join("") : `<div class="empty-state">Sin resultados</div>`}`;
       semesterGrid.appendChild(col);
     }
   }
@@ -322,7 +334,26 @@
     showToast(wasApproved ? `Se quitó la aprobación de ${code}.` : `${code} marcado como aprobado.`);
   }
 
+  function toggleSemester(semester) {
+    const semesterCourses = data.courses.filter(c => c.semester === semester);
+    if (!semesterCourses.length) return;
+    const allApproved = semesterCourses.every(c => statusOf(c.code) === "approved");
+    semesterCourses.forEach(course => {
+      state.statuses[course.code] = allApproved ? "pending" : "approved";
+    });
+    saveState();
+    showToast(allApproved
+      ? `Se quitaron las marcas del ${semester}° semestre.`
+      : `Se marcaron ${semesterCourses.length} ramos del ${semester}° semestre como aprobados.`);
+  }
+
   semesterGrid.addEventListener("click", (event) => {
+    const semesterButton = event.target.closest("[data-toggle-semester]");
+    if (semesterButton) {
+      event.stopPropagation();
+      toggleSemester(Number(semesterButton.dataset.toggleSemester));
+      return;
+    }
     const detailsButton = event.target.closest("[data-course]");
     if (detailsButton) {
       event.stopPropagation();
